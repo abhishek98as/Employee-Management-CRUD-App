@@ -156,37 +156,57 @@ npm run build
 
 ### Backend on Render
 
-Option A (Blueprint): use `render.yaml` in repo root.
+**Option A – Blueprint (recommended):**
 
-Option B (manual):
+1. Go to [dashboard.render.com](https://dashboard.render.com) → **New → Blueprint**
+2. Connect your GitHub repo (`Employee-Management-CRUD-App`)
+3. Render auto-detects `render.yaml` and creates the service
+4. Set the following environment variables in the Render dashboard:
 
-- Runtime: Python
-- Root Directory: `backend`
+| Variable | Value |
+|---|---|
+| `MONGODB_URI` | `mongodb+srv://shashank98as_db_user:<pass>@cluster0.ji1fevn.mongodb.net/?appName=Cluster0` |
+| `CORS_ORIGINS` | Your Vercel frontend URL (set after Vercel deploy) |
+
+**Option B – Manual web service:**
+
+- Runtime: Python, Root Directory: `backend`
 - Build Command: `pip install -r requirements.txt`
 - Start Command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- Health Check Path: `/health`
 
-Environment variables:
-
-- `MONGODB_URI` (MongoDB Atlas URI)
-- `DB_NAME=hrms_lite`
-- `CORS_ORIGINS=<vercel-frontend-url>`
-- `APP_NAME=HRMS Lite API`
-- `ENV=production`
-
-Optional fallback: deploy backend on Vercel from `backend/` with `vercel deploy -y`.
+---
 
 ### Frontend on Vercel
 
-```bash
-cd frontend
-vercel deploy -y
-```
+1. Go to [vercel.com/new](https://vercel.com/new) → Import `Employee-Management-CRUD-App`
+2. Set **Root Directory** to `frontend`
+3. Framework Preset: **Vite**
+4. Add environment variable:
 
-Set env var in Vercel project:
+| Variable | Value |
+|---|---|
+| `VITE_API_BASE_URL` | Your Render backend URL (e.g. `https://hrms-lite-backend.onrender.com`) |
 
-- `VITE_API_BASE_URL=<render-backend-url>`
+5. Deploy — Vercel detects `frontend/vercel.json` and handles SPA routing automatically
 
-Redeploy after env var update.
+---
+
+### GitHub Actions (auto-deploy on push to `main`)
+
+After both services are set up, add these secrets to your GitHub repo
+(**Settings → Secrets → Actions**):
+
+| Secret | Where to get it |
+|---|---|
+| `RENDER_API_KEY` | Render Dashboard → Account Settings → API Keys |
+| `RENDER_SERVICE_ID` | Render service URL: `srv-xxxxxxxx` |
+| `VITE_API_BASE_URL` | Your Render backend public URL |
+| `VERCEL_TOKEN` | Vercel Dashboard → Settings → Tokens |
+| `VERCEL_ORG_ID` | Vercel project settings → General |
+| `VERCEL_PROJECT_ID` | Vercel project settings → General |
+
+Every push to `main` will then auto-deploy backend to Render and frontend to Vercel.
 
 ## Validation and Error Handling
 
